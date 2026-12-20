@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "ba23fc88-a2e4-421c-80bb-b913c10bfa34",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "d0637913-6be0-8d08-bedf-0d3b1902eb8c",
+      "UIData": {
+        "Name": "HaxBuildHelper_FlightDisplayName"
+      },
+      "BlockKind": "0b535353-4c4a-8b56-a81a-c6059c88c2ec"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinition",
+    "PriorityOverride": false
+  }
+}

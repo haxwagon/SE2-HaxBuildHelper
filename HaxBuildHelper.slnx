@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="native/HaxBuildHelper.Core/HaxBuildHelper.Core.csproj" />
+  <Project Path="native/HaxBuildHelper.Core.Checks/HaxBuildHelper.Core.Checks.csproj" />
+  <Project Path="Plugin/HaxBuildHelper.csproj" />
+</Solution>

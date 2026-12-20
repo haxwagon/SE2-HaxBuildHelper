@@ -1,0 +1,1 @@
+Adds the Hax Flight Display with stock LCD controls and a dedicated build-menu entry.
