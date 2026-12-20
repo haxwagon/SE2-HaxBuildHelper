@@ -9,6 +9,18 @@ public sealed record Page(string Key,string Title,string[] Columns,string[][] Da
 }
 public static class Readout
 {
+    public static bool TryLcdTag(string text,IEnumerable<Page> pages,out string? key)
+    {
+        key=null;
+        if(text.Equals("[HaxBuild]",StringComparison.OrdinalIgnoreCase))return true;
+        const string prefix="[HaxBuild:";
+        if(!text.StartsWith(prefix,StringComparison.OrdinalIgnoreCase) || !text.EndsWith(']') ||
+           text.Contains('\n') || text.Contains('\r'))return false;
+        var name=text[prefix.Length..^1].Trim();
+        key=pages.FirstOrDefault(page=>string.Equals(page.Key,name,StringComparison.OrdinalIgnoreCase))?.Key;
+        return key!=null;
+    }
+
     static string N(double n,string f="0.##")=>double.IsFinite(n)?n.ToString(f,CultureInfo.InvariantCulture):"n/a";
     static string Qty(double n)=>Math.Abs(n)>=1e9?N(n/1e9)+"G":Math.Abs(n)>=1e6?N(n/1e6)+"M":
         Math.Abs(n)>=1000?N(n/1000)+"k":N(n);

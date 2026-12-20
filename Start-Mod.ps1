@@ -9,40 +9,18 @@ if ($found[0] -ne 'Steam' -or $found[2] -ne '4.1.1.97') {
 }
 $game = $found[1]
 $root = Split-Path $game -Parent
-$name = (Get-Item "$PSScriptRoot/Mod/*/*.vrgproj").BaseName
-$latest = Get-ChildItem "$PSScriptRoot/bin" -Directory -Filter 'build-*' | Sort-Object Name -Descending | Select-Object -First 1
-if (!$latest) { throw 'Run Build-Mod.ps1 first.' }
-$mod = Join-Path $latest.FullName $name
-$project = Join-Path $mod "$name.vrgproj"
-function Assert-File([string]$File) {
-    if (!(Test-Path -LiteralPath $File -PathType Leaf) -or !(Get-Item -LiteralPath $File).Length) {
-        throw "Missing $File. Rebuild before launch."
+# Keep -WithPlugin for launchers that pass it to every project. Ship Info always uses the plugin.
+$plugin = "$PSScriptRoot/Plugin/bin/Debug/HaxBuildHelper.dll"
+foreach ($path in "$game/SpaceEngineers2.exe","$root/GameData/Vanilla/Vanilla.vrgproj","$root/VRage/GameData/Engine/Engine.vrgproj",
+    "$PSScriptRoot/Plugin/bin/Debug/0Harmony.dll","$PSScriptRoot/Plugin/bin/Debug/HaxBuildHelper.Core.dll",$plugin) {
+    if (!(Test-Path -LiteralPath $path -PathType Leaf) -or !(Get-Item -LiteralPath $path).Length) {
+        throw "Missing $path. Run ./Test.ps1 -Plugin before launch."
     }
 }
-Assert-File "$game/SpaceEngineers2.exe"
-Assert-File $project
-Assert-File "$mod/Content/definitionsets.vrb"
-Assert-File "$mod/Content/contentcache.vrb"
-Assert-File "$root/GameData/Vanilla/Vanilla.vrgproj"
-Assert-File "$root/VRage/GameData/Engine/Engine.vrgproj"
-foreach ($block in Get-ChildItem "$mod/Assets" -Directory) {
-    $key = $block.Name
-    Assert-File "$mod/Content/$key/$($key)_Block.def"
-    # Uses the vanilla LCD mesh.
-}
-$options = @(
-    "-projectPaths:$project"
-    "-globalProjectDirs:$root\GameData;$root\VRage\GameData"
-)
-if ($WithPlugin) {
-    $plugin = "$PSScriptRoot/Plugin/bin/Debug/$name.dll"
-    Assert-File "$PSScriptRoot/Plugin/bin/Debug/0Harmony.dll"
-    Assert-File "$PSScriptRoot/Plugin/bin/Debug/HaxBuildHelper.Core.dll"
-    Assert-File $plugin
-    $options += "-plugins:$plugin"
-}
+$options = @("-plugins:$plugin")
 if ($CheckOnly) {
-    Write-Output "Local files verified for $name. Plugin requested = $WithPlugin"
+    Write-Output 'Local files verified for HaxBuildHelper'
+    Write-Output "-globalProjectDirs:$root\GameData;$root\VRage\GameData"
     Write-Output $options
     return
 }

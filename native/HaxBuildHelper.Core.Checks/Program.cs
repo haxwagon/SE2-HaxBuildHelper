@@ -18,6 +18,11 @@ ship.Drives[4]=new(){Force=150000,Count=3,Electric=300};
 ship.Drives[0]=new(){Force=50000,Count=1,Electric=100};
 ship.Battery=new(){Count=2,Capacity=360000,Stored=180000,AccessibleCapacity=360000,Accessible=180000,
     Demand=200,ActiveDrive=100,Drain=50,OutLimit=500,ProjectedLimit=500};
+var lcdPages=Readout.Build(ship,new());
+Check(Readout.TryLcdTag("[HaxBuild]",lcdPages,out var follow) && follow==null,"Follow the active page");
+Check(Readout.TryLcdTag("[HaxBuild: thrust ]",lcdPages,out var pinned) && pinned=="Thrust","Pin a stock LCD");
+foreach(string content in new[]{"", "Crew checklist", "[HaxBuild:]","[HaxBuild:missing]","[HaxBuild:Thrust]\nNotes","[HaxBuild:\rThrust]"})
+    Check(!Readout.TryLcdTag(content,lcdPages,out _),"Leave untagged and invalid panels alone");
 if(args.Contains("--example"))
 {
     ship.AirDensity=1;

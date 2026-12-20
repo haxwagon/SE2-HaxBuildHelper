@@ -2,25 +2,25 @@
 
 **Space Engineers 2 · Single-player preview** · [Contribute](CONTRIBUTING.md) · [Report a problem](https://github.com/haxwagon/SE2-HaxBuildHelper/issues) · [MIT license](LICENSE)
 
-[Player guide](Workshop/PlayerGuide.md) · [Steam Workshop draft](Workshop/content-only.bbcode) · [Release checklist](Workshop/Checklist.md)
+[Sample report](Example.md) · [Feature roadmap](ROADMAP.md) · [Setup and testing](CONTRIBUTING.md)
 
-[Sample flight report](Example.md) · [Feature roadmap and in-game acceptance checks](ROADMAP.md)
+**HaxBuildHelper runs entirely as a plugin.** It adds Ship Info to your grid terminal and can publish live reports to standard LCD panels. No Workshop subscription, custom block or Mod SDK is required.
 
-Check whether your ship can lift its cargo, stop a descent and turn in time. The local plugin reads the selected grid roughly once a second. Open the ship terminal to read the report or publish it to a standard LCD or the **Hax Flight Display**. The [SDK mod](Mod/HaxBuildHelper/HaxBuildHelper.vrgproj) adds that block using the stock 1.5 m flat LCD model. The plugin supplies the live numbers.
+**Upgrading an old test world** — If you placed a Hax Flight Display, back up the world and replace it with a standard LCD while the [old block project](https://github.com/haxwagon/SE2-HaxBuildHelper/tree/57198955aa730adef3137112b877150098a32b13) is still enabled. Save the copy before removing the old content. There is no automatic block conversion.
 
-## Try it
+## Install
 
-**Before you run it** — A plugin runs code with access to your computer. Only run one from a source you trust. Use a disposable single-player world for the first trial. Publishing writes panel text that can be saved with the ship.
+For Windows single-player on Steam SE2 4.1.1.97. Enable HaxBuildHelper in Pulsar Modern once [the listing](https://github.com/StarCpt/PluginHub-SE2/pull/64) is merged. For local testing use the [Pulsar source instructions](CONTRIBUTING.md) or build the standalone plugin from this folder with PowerShell 7, Node.js 20+ and the .NET 9 SDK.
 
-Target platform is Steam Space Engineers 2 and Mod SDK 4.1.1.97 on Windows. Use PowerShell 7, the .NET 9 SDK and Node.js 20 or later. From this repository run
-
-~~~powershell
-./Build-Mod.ps1
+```powershell
 ./Test.ps1 -Plugin
-./Start-Mod.ps1 -WithPlugin -CheckOnly
-~~~
+./Start-Mod.ps1 -CheckOnly
+./Start-Mod.ps1
+```
 
-Use `-SdkRoot` on Build-Mod and `-Game2Dir` on Test for custom installs. The commands build content, run offline checks, compile the plugin, check game references and verify launch files. Gameplay and screen rendering still need a live test. Close the game before starting [Start-HaxBuildHelper.cmd](Start-HaxBuildHelper.cmd).
+Close SE2 before launching. Use only one plugin loader per session. For a custom game directory pass `-Game2Dir` to Test.ps1. Use a copy of your world when testing LCD writes.
+
+## Ship Info
 
 1. Open the terminal at a ship block on a grid you own. Use a cockpit to orient the readouts to your seat.
 2. Select **Grid → Ship Info** beside Inventory and Control Panel. Select a page from the left. **Test at 1g** lets you check lifting capability in space.
@@ -37,7 +37,7 @@ Supply assumes all enabled and supplied Up engines draw full power or fuel for t
 
 ## Set up an LCD
 
-Use **Text and Image** mode with no images on a completed standalone LCD on this grid. Leave a new Hax Flight Display blank or enter one tag as the entire display text on either kind of screen.
+Use **Text and Image** mode with no images on a completed standalone LCD on this grid. Set the entire text to one tag and click **Start LCD** in Ship Info. Blank panels are ignored.
 
 | Tag | Screen behavior |
 | --- | --- |
@@ -50,7 +50,7 @@ Use **Text and Image** mode with no images on a completed standalone LCD on this
 
 The other page names are `Engines`, `Payload`, `Rated`, `Lift`, `Brake`, `Gyros`, `Battery`, `Endurance`, `Demand`, `Fuel` and `Range`. Choose a page that exists on your ship. When a pinned page disappears the screen falls back to Summary until it returns. Adjust font size on the panel if needed.
 
-Up to 12 eligible screens refresh together. Closing the terminal leaves publishing active. Manual text changes release a screen. Stopping leaves the last snapshot in place. After reloading the world, restore the tags or clear a dedicated screen before publishing again. The plugin skips cockpit screens and respects grid ownership and panel permissions.
+Up to 12 eligible screens refresh together. Closing the terminal leaves publishing active. Manual text changes release a screen. Stopping leaves the last snapshot in place. After reloading the world, restore the tags before publishing again. The plugin skips cockpit screens and respects grid ownership and panel permissions.
 
 ## Read the numbers
 
@@ -84,6 +84,6 @@ Run `dotnet run --project native/HaxBuildHelper.Core.Checks -- --example` to pri
 
 ## Source distribution
 
-This is a development build for Windows. Use a copy of your world. The SDK project supplies the block content. The companion plugin supplies the live behavior. The [contributor guide](CONTRIBUTING.md) explains how to build and test with a local Pulsar source folder. PluginHub and Workshop publication are separate steps.
+This is a development build for Windows. Use a copy of your world. The [contributor guide](CONTRIBUTING.md) explains how to build and test with a local Pulsar source folder.
 
 Original Hax work is available under the [MIT license](LICENSE). Retain the [Keen prototype notice](licenses/Keen-prototype.txt) for the bundled helpers. External dependencies, the game, the SDK and assets referenced from the game keep their own terms.

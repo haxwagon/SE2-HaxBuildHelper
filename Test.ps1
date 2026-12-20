@@ -1,15 +1,14 @@
 [CmdletBinding()]
 param([switch]$Plugin,[switch]$NoRestore,[string]$Game2Dir)
 $ErrorActionPreference='Stop'
-$project=Get-Item "$PSScriptRoot/Mod/*/*.vrgproj"
-$name=$project.BaseName
+$name='HaxBuildHelper'
 function Invoke-Checked([string]$Exe, [string[]]$Arguments) {
     & $Exe @Arguments
     if($LASTEXITCODE){throw "$Exe exited with code $LASTEXITCODE"}
 }
 $build=@('-c','Debug','-m:1','--nologo','-v:q')
 if($NoRestore){$build+='--no-restore'}
-Invoke-Checked node @("$PSScriptRoot/tests/content.cjs")
+Invoke-Checked node @("$PSScriptRoot/tools/pulsar.cjs","--check")
 foreach($checks in Get-ChildItem "$PSScriptRoot/native/*.Checks/*.Checks.csproj"){
     Invoke-Checked dotnet (@('build',$checks.FullName)+$build)
     Invoke-Checked dotnet @('run','--project',$checks.FullName,'--no-build','-c','Debug')

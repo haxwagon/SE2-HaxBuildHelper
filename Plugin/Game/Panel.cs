@@ -21,8 +21,6 @@ namespace HaxBuildHelper.Game;
 
 internal static class Panel
 {
-    static readonly Guid Dedicated = new("d0637913-6be0-8d08-bedf-0d3b1902eb8c");
-
     // Vanilla/Content/Blocks/LCDPanels/*/*/*LcdMultiPanelDefinition.def.
     // Cockpits and production blocks also carry LcdMultiPanelComponent.
     static readonly HashSet<Guid> Standalone =
@@ -54,14 +52,9 @@ internal static class Panel
                 ref readonly var surface=ref lcd.GetSurfaceState(0);
                 if(surface.Content!=LcdPanelContent.TextAndImage || surface.Images is {Length:>0})continue;
                 var text=surface.Text??"";
-                string? key=null;
+                string? key;
                 if(reports.TryGetValue(lcd,out var previous) && previous.Text==text)key=previous.Key;
-                else if(text.StartsWith("[HaxBuild:",StringComparison.OrdinalIgnoreCase) && text.EndsWith(']') && !text.Contains('\n'))
-                {
-                    key=text[10..^1].Trim();
-                    if(!pages.Any(p=>string.Equals(p.Key,key,StringComparison.OrdinalIgnoreCase)))continue;
-                }
-                else if(text!="[HaxBuild]" && !(text.Length==0 && b.Definition.Guid==Dedicated))continue;
+                else if(!Readout.TryLcdTag(text,pages,out key))continue;
                 if(lcd.Entity.TryGet<BlockPermissionsComponent>()==null ||
                    !permissions.CanUseBlockAction(lcd.Entity,grid.Entity,owner,StringId.Get("Unrestricted")))continue;
                 var page=key==null?active:pages.FirstOrDefault(p=>p.Key.Equals(key,StringComparison.OrdinalIgnoreCase))??pages[0];

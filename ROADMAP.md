@@ -9,7 +9,7 @@
 - [ ] Measure maximum hover load, tilted hover and descent arrest at the same gravity and attitude as the prediction. Check both sides of the 1.00 TWR threshold.
 - [ ] Log survival runtime at each charge level with different modes, a disconnected bank and a live generator. Compare predicted burn duration and velocity change below the speed cap. Record measured error before tuning.
 - [ ] Remove the last tank and last hydrogen thruster separately. Check both HUD and pinned screens for stale values. Repeat with batteries, gyros and cargo containers.
-- [ ] Place a Hax display and two stock panels, pin distinct pages and check readability, manual edits, save and reload, loss of ownership and grid splits. Profile large builds and redraw only changed screens.
+- [ ] Place three stock panels and leave one blank, pin distinct pages and verify the blank panel stays untouched and check readability, manual edits, save and reload, loss of ownership and grid splits. Profile large builds and redraw only changed screens.
 
 ## When SE2 exposes supported telemetry and block controls
 
