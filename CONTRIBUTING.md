@@ -2,6 +2,10 @@
 
 Start with the [player guide](README.md) and [roadmap](ROADMAP.md). Use [Issues](https://github.com/haxwagon/SE2-HaxBuildHelper/issues) for bugs and proposals. For gameplay bugs, include the SE2 build, commit, how you launched the game, enabled plugins and the shortest reproduction you can find. Remove player names, local paths and server details from logs.
 
+## Hook regression test
+
+With .NET 10, set `Game2Dir` to the retail Game2 folder and `HarmonyPath` to Pulsar Modern's `0Harmony.dll` in your environment. Run `dotnet run --project tests/hook-safety -c Release`. The test patches only a method in its own process. It checks game exception frames, plugin error isolation, profile selection and log retention.
+
 ## Make a change
 
 1. Fork the project, clone your fork and branch from `main`.

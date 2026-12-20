@@ -101,7 +101,7 @@ internal static class Probe
         foreach(var b in blocks)
         {
             if(b==null || b.IsDestroyed)continue;
-            if((seen & 255)==255 && timer.ElapsedMilliseconds>75)
+            if((seen & 63)==63 && timer.ElapsedMilliseconds>=8)
                 throw new InvalidOperationException("Scan took too long. Try a smaller grid.");
             if(panels!=null && b.Entity.Components.OfType<LcdMultiPanelComponent>().Any())panels.Add(b);
             if(b.BuildProgress<1)s.Incomplete++;

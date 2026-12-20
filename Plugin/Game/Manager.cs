@@ -26,7 +26,7 @@ internal sealed class Manager
     string key="Summary";
     static Settings ReadSettings()
     {
-        string file=Path.Combine(Path.GetDirectoryName(typeof(Manager).Assembly.Location)!,"HaxBuildHelper.json");
+        string file=Path.Combine(Log.Folder,"HaxBuildHelper.json");
         if(!File.Exists(file))return new();
         var options=new JsonSerializerOptions{UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
         return (JsonSerializer.Deserialize<Settings>(File.ReadAllText(file),options)

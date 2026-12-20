@@ -56,6 +56,12 @@ internal static class Hooks
 
     static void AddShipInfo(TerminalScreenViewModel __instance)
     {
+        try { AddShipInfoCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(Hooks), nameof(AddShipInfo), failure); }
+    }
+
+    static void AddShipInfoCore(TerminalScreenViewModel __instance)
+    {
         var vm=__instance;
         var info=vm.SubScreens.FirstOrDefault(t=>t.Id.Value=="Grid/Info");
         if(info==null || info.IsVisible || info.ContentStarted)return;
@@ -101,6 +107,12 @@ internal static class Hooks
     }
 
     static void Simulation(Scene __instance)
+    {
+        try { SimulationCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(Hooks), nameof(Simulation), failure); }
+    }
+
+    static void SimulationCore(Scene __instance)
     {
         var link=Link;
         if(link!=null && !link.Closed && link.Client.Scene==__instance &&

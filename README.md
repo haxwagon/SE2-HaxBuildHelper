@@ -10,7 +10,7 @@
 
 ## Install
 
-For Windows single-player on Steam SE2 4.1.1.97. Enable HaxBuildHelper in Pulsar Modern once [the listing](https://github.com/StarCpt/PluginHub-SE2/pull/64) is merged. For local testing use the [Pulsar source instructions](CONTRIBUTING.md) or build the standalone plugin from this folder with PowerShell 7, Node.js 20+ and the .NET 9 SDK.
+Tested on Windows in single-player on Steam SE2 4.1.1.97. Linux is untested. Enable HaxBuildHelper in Pulsar Modern once [the listing](https://github.com/StarCpt/PluginHub-SE2/pull/64) is merged. For local testing use the [Pulsar source instructions](CONTRIBUTING.md) or build the standalone plugin from this folder with PowerShell 7, Node.js 20+ and the .NET 9 SDK.
 
 ```powershell
 ./Test.ps1 -Plugin
@@ -65,7 +65,7 @@ Up to 12 eligible screens refresh together. Closing the terminal leaves publishi
 
 ## Design settings
 
-Copy [HaxBuildHelper.example.json](HaxBuildHelper.example.json) to `Plugin/bin/Debug/HaxBuildHelper.json`. Use Refresh ship to reload.
+Copy [HaxBuildHelper.example.json](HaxBuildHelper.example.json) to `%APPDATA%/SpaceEngineers2/HaxBuildHelper/HaxBuildHelper.json`. If you launch with `-appData`, use the `HaxBuildHelper` folder under that profile instead. Move any previous custom file from the plugin build folder. Use Refresh ship to reload. The same folder keeps the five newest session logs.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
