@@ -7,7 +7,7 @@ public sealed record Page(string Key,string Title,string[] Columns,string[][] Da
 {
     public string[] Rows {get;}=Data.Prepend(Columns).Select(r=>string.Join("   ",r)).Concat(Notes).ToArray();
 }
-public static class Readout
+public static partial class Readout
 {
     public static bool TryLcdTag(string text,IEnumerable<Page> pages,out string? key)
     {

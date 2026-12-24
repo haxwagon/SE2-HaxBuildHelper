@@ -38,6 +38,7 @@ public sealed class Drive
     public double Force, Rated, Electric, Fuel;
     // Nominal supply before environmental losses, sampled in 1% density increments.
     public readonly Dictionary<string,double[]> Classes=new();
+    public readonly Dictionary<string,EngineCost> Costs=new();
     public double At(int density)=>Classes.Values.Sum(curve=>curve[density]);
     public bool UnknownCost;
     public bool Overridden;
@@ -59,6 +60,7 @@ public sealed class Ship
     public double? Gravity;
     public double AirDensity;
     public Climb? Profile;
+    public Column Column=new(null,10000,0,1,"Reference atmosphere");
     public Vec? Inertia;
     public Vec? WeightDirection;
     public Vec Size;
@@ -68,6 +70,7 @@ public sealed class Ship
     public bool EstimatedMass, EstimatedInertia, RatedOnly;
     public Bank Battery=new(), Gas=new();
     public List<Bay> Bays=new();
+    public Drive[]? Installed;
     public Drive[] Drives=Enumerable.Range(0,6).Select(_=>new Drive()).ToArray();
 }
 public sealed record Settings(double? Gravity=null, double Margin=1.2, double Speed=100, double TurnSeconds=10,
@@ -174,11 +177,12 @@ public static class Flight
         return double.IsFinite(result)?result:null;
     }
 
-    public static Burn? Range(Ship s,Drive drive,out string reason)
+    public static Burn? Range(Ship s,Drive drive,out string reason,double? designMass=null,bool planning=false)
     {
         reason="";
-        if(s.Drives.Any(d=>d.Overridden)){reason="Clear thrust overrides";return null;}
-        if(drive.Force<=0 || s.RatedOnly || drive.UnknownCost){reason="No verified burn";return null;}
+        double mass=designMass??s.Mass;
+        if(!planning&&s.Drives.Any(d=>d.Overridden)){reason="Clear thrust overrides";return null;}
+        if(drive.Force<=0 || (!planning&&s.RatedOnly) || drive.UnknownCost){reason="No verified burn";return null;}
         var b=s.Battery;var h=s.Gas;
         double time=double.PositiveInfinity;
         string limit="";
@@ -202,9 +206,9 @@ public static class Flight
         }
         if(!double.IsFinite(time)){reason="Unknown demand";return null;}
         double loss=rate*h.KgPerUnit;
-        if(loss*time>=s.Mass){reason="Mass mismatch";return null;}
-        double dv=loss>0 && loss*time>1e-8*s.Mass
-            ?drive.Force/loss*Math.Log(s.Mass/(s.Mass-loss*time)):drive.Force*time/s.Mass;
+        if(loss*time>=mass){reason="Mass mismatch";return null;}
+        double dv=loss>0 && loss*time>1e-8*mass
+            ?drive.Force/loss*Math.Log(mass/(mass-loss*time)):drive.Force*time/mass;
         return new(time,dv,limit);
     }
 }

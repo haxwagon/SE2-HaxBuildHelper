@@ -27,13 +27,43 @@ Close SE2 before launching. Use only one plugin loader per session. For a custom
 3. **Refresh ship** reads the block and settings again. From a cockpit the plugin resolves your occupied seat directly. Outside the cockpit, keep the grid stationary if the game cannot pair the selected block.
 4. **Start LCD** publishes the selected report to eligible panels. **Stop LCD** leaves the last report in place. Changing ships stops previous publishing.
 
-## Compare atmosphere and space
+## Preview airtightness
 
-**Air vs space** compares available thrust on all six axes. Air uses density 1 and a 1 g reference by default. The vacuum columns show thrust and acceleration. **Engines** breaks down the same calculation by installed class and direction using SE2's active thrust configuration. **Payload** compares Up performance at different cargo levels.
+1. Open **Grid → Ship Info → Airtightness** inside your ship. The scan starts at your position. In a seat, it looks for nearby cabin space beside the seat. If none is clear, stand in the compartment and select **Find leak** or **Scan again**.
+2. Close the terminal and follow the moving white particles on the cyan line. An orange diamond marks the suspected opening and the red section leads outside. Sections behind walls appear as a muted gray guide. The line follows the ship as it moves and rotates for 90 seconds, even if you change tabs. Changing the block count or moving a door on the path clears a stale trace. **Clear trace** removes it early. Conveyor highlights resume once the trace clears.
+3. Close a door or repair the opening and scan again. Each scan checks a snapshot and reports one route. **No route out found** includes an estimate of empty room volume.
 
-**Ascent** estimates a vertical departure from rest with the Up axis pointed away from the planet. Local estimates use the remaining distance to the atmosphere boundary, measured density and sampled planetary gravity. Outside the atmosphere, with design gravity selected, or when a local profile is unavailable, the reference test uses 10 km of air at constant design gravity (default 1 g). Both use linear density falloff, fixed mass, no drag and the grid speed cap when available. The lowest thrust-to-weight ratio and the weakest hover margin indicate where the ship may need momentum to keep climbing. Coast-dependent results are uncertain.
+This preview uses face-connected 25 cm cells on a single grid. It treats incomplete and permeable blocks as passable and checks the state of stock doors. Closed stock doors cover their aperture even when the placement mask is hollow. With a compatible HaxBayDoors plugin, closed leaves block the path, partial travel opens a central gap and fabrication bays still need player-built ends and a back. Missing bay state and HaxMechanical passage seals remain unverified. Occupied cells can differ from visual geometry, especially for slopes, thin parts and moving blocks. Subgrids, docked grids and terrain cannot seal this check. It does not simulate gas or guarantee a pressurized room.
 
-Supply assumes all enabled and supplied Up engines draw full power or fuel for the entire climb, with current background demand and no generation. Compare the maximum burn time with the estimated climb time. A shortfall calls for checking fuel, battery output or generation. Clearing the atmosphere can leave you inside the gravity well. The estimate covers neither orbital insertion nor a safe return.
+The search runs in short slices. A timeout, a grid change or a search limit leaves the result inconclusive. Close interior doors to isolate smaller sections of a large ship.
+
+## Check conveyor connections
+
+Open **Grid → Ship Info → Conveyors** on your own ship. Opening the terminal directly on a cargo container is a convenient way to start. Look for **Here** at the top, or search by name or grid cell. Coordinates identify blocks with the same name.
+
+If an isolated block has aligned ports of different sizes, the checklist shows both sizes even before you set an anchor. The Gear Forge in SE2 4.1.1.97 has a 0.4 m bottom port. Standard small junctions use 0.5 m. To reach a small line, put the large face of a conveyor adapter against the forge’s 1.5 m rear port. A working alternate route takes precedence. Only live game connections determine the colors.
+
+To verify a route, transfer a compatible item directly between ship cargo and the forge. You can always access a working forge directly from your suit. When the checklist changes, the local log records changes in Gear Forge inventory nodes, facing block definition IDs and SE2’s port lookup results.
+
+1. Press **Set anchor** on the block whose network you want to check. A block with separate internal networks offers a numbered anchor for each. Only the chosen network is used.
+2. **Disconnected** opens automatically. **Allow** exempts an intentional separation from red highlighting and the work count. Review it under **Allowed** and press **Undo** to restore it. A repaired connection clears its exemption, so a future break shows up again.
+3. Choose a subtle **Red · disconnected**, **Green · connected**, **Both** or **Off**. Green includes the anchor. With highlights on, the check repeats about once a second even after closing the terminal.
+4. Select **Connected → Show path** on a second block. Only the shortest path lights up. Each physical block counts once per visit, even with several internal ports. The route names the endpoints and intermediate machines, grouping consecutive pipes, elbows, junctions and adapters into counts. **Hide path** restores the previous highlight mode.
+5. **Off** hides the colors and keeps the checklist. **Clear anchor** ends the check. Changing anchors resets exceptions. Selecting another grid, losing the anchor or leaving the session clears the selection. This tool never changes colors saved on blocks or moves cargo.
+
+The list includes blocks with external conveyor ports on the selected grid and its owned mechanical subgrids, including nested and unplumbed assemblies. When several grids are present each row includes its grid name. Routes cross working mechanical conveyor links in either direction. A connector can be an endpoint, but a route never continues through its docking face, even when the same two grids also share a mechanical joint. An open-ended pipe can still reach an anchor through its attached end. A multi-network block is connected when at least one of its routes reaches the chosen network. Sorter direction, item filters and available storage can still prevent transfers. The conveyor pane leaves the selected LCD report alone.
+
+## Plan a climb
+
+Open **Ship Info → Flight**. Toggle installed engine types to compare individual types or combinations. The planner assumes completed engines of those types are available at full power, including engines currently switched off. It never changes the ship’s controls.
+
+- Enter gravity in g. The default is 1. A blank starting altitude follows the ship above the nearest planet’s nominal radius. Clear the field with **Use current**. Altitudes are metres above the same reference, independent of terrain.
+- Enter a target above the start. A blank target uses the estimated atmosphere boundary or another 10 km when already above it. Choose a cargo load to compare designs.
+- Each row points one ship axis skyward. **Fwd** means a nose-up climb. Cockpits provide the direction reference when seated. Check the minimum thrust-to-weight ratio and full-burn time before choosing a direction.
+- **Full thrust** compares accessible battery and tank time at current reserves and background demand. The shorter time limits the burn. Output limits can prevent full thrust even with full tanks. This assumes no generation or refills. Ideal delta-v uses the starting thrust.
+- **Handling** collects braking and turning. **Reserves** shows live battery and tank details. Summary and legacy LCD panels use the live ship independently of the planner.
+
+Climb estimates start from rest with constant mass and gravity, a speed cap when available, and no aerodynamic forces or extension-specific mechanics. The planner applies the game’s thrust curves to an estimated linear density profile using the local atmosphere boundary and observed density. Without a nearby planet it labels a 10 km reference atmosphere and assumes a 0 m start. Airless bodies use vacuum. Momentum can carry a ship through a weak band. Reaching an altitude does not guarantee orbit.
 
 ## Set up an LCD
 
@@ -43,6 +73,8 @@ Use **Text and Image** mode with no images on a completed standalone LCD on this
 | --- | --- |
 | `[HaxBuild]` | Follow the Ship Info page |
 | `[HaxBuild:Summary]` | Keep the ship overview visible |
+| `[HaxBuild:Flight]` | Show the six-direction planner while publishing |
+| `[HaxBuild:Supply]` | Show full-thrust endurance for the selected engines |
 | `[HaxBuild:Thrust]` | Keep the six directions visible |
 | `[HaxBuild:Air vs space]` | Compare thrust in dense air and vacuum |
 | `[HaxBuild:Ascent]` | Track the vertical climb estimate |
@@ -78,7 +110,7 @@ Copy [HaxBuildHelper.example.json](HaxBuildHelper.example.json) to `%APPDATA%/Sp
 
 ## Scope
 
-Single-player, locally owned grid only. Docked ships and mechanical subgrids are outside the scan. Selection supports up to 128 loaded grids. Scans stop above 32,768 blocks or when the scan time budget is exceeded. No ship controls, inventory quantities or power settings are changed. Without publishing enabled, refreshing stops after the tab closes. Offline checks exercise the flight model and installed game interfaces. Check actual times, LCD layout and key behavior using the [roadmap](ROADMAP.md).
+Single-player, locally owned grid only. Flight statistics exclude docked ships and mechanical subgrids. Selection supports up to 128 loaded grids. Scans stop above 32,768 blocks. The flight scan has a time limit and conveyor scans can span several frames. No ship controls, inventory quantities or power settings are changed. Only active highlights and LCD publishing continue after the tab closes. Offline checks exercise the flight model, conveyor checklist and installed game interfaces. Check actual times, LCD layout and key behavior using the [roadmap](ROADMAP.md).
 
 Run `dotnet run --project native/HaxBuildHelper.Core.Checks -- --example` to print the synthetic report. The starter code includes [Keen's prototype license](licenses/Keen-prototype.txt).
 

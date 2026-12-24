@@ -19,16 +19,22 @@ using SE2Core;
 
 namespace HaxBuildHelper.Game;
 
-internal enum Order { Select, Publish, Gravity, Stop, Page }
+internal enum Order { Select, Publish, Gravity, Stop, Page, Anchor, Lights, Allow, Path, ScanAir, ClearAir }
 internal sealed record Target(Guid Definition,Vector3D Position,bool Seated,Entity? ServerBlock);
-internal sealed record Request(Order Order,Target? Target=null,string? Page=null);
-internal sealed record Report(string Ship,Page[] Pages,string Key,bool Design,bool Publishing,int Panels);
+internal sealed record Request(Order Order,Target? Target=null,string? Page=null,
+    long Block=0,int Port=0,NetworkLights Lights=NetworkLights.Off,bool Allow=false);
+internal sealed record Report(string Ship,Page[] Pages,string Key,bool Design,bool Publishing,int Panels,
+    bool Inspecting,Checklist? Network,AirReport? Air=null,Ship? Snapshot=null,Settings? Options=null);
 internal sealed class Channel(Session client,Session server)
 {
     internal readonly Session Client=client,Server=server;
     internal Request? Pending;
+    internal volatile Scenario Plan=new();
     internal TerminalScreenViewModel? Lookup;
     internal volatile Report? Result;
+    internal volatile Dictionary<Entity,NetworkLights>? Marks;
+    internal readonly ConveyorLights Lights=new();
+    internal volatile AirTrace? Trace;
     internal volatile string? Error;
     internal volatile bool Closed;
     internal long LastDisplay;
@@ -100,7 +106,7 @@ internal static class Hooks
         bool active=client!=null && server!=null && panel?.On==true && telemetry?.On==true;
         if(link!=null && (!active || link.Client!=client || link.Server!=server))
         {
-            link.Closed=true;
+            link.Closed=true;link.Trace=null;
             Link=null;
         }
         if(active && Link==null)Link=new Channel(client!,server!);
@@ -116,9 +122,13 @@ internal static class Hooks
     {
         var link=Link;
         if(link!=null && !link.Closed && link.Client.Scene==__instance &&
+            __instance.IsCurrentThreadDCS() && !link.Client.IsUnloading)
+            link.Lights.Tick(link);
+        if(link!=null && !link.Closed && link.Client.Scene==__instance &&
             __instance.IsCurrentThreadDCS() && !link.Client.IsUnloading &&
             Interlocked.Exchange(ref link.Lookup,null) is {} vm)
         {
+            link.Marks=null;
             try{
                 if(Identify(vm,link.Client) is {} target)
                     Interlocked.Exchange(ref link.Pending,new Request(Order.Select,target));
@@ -130,4 +140,3 @@ internal static class Hooks
             Manager.Tick(link);
     }
 }
-

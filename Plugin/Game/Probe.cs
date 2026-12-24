@@ -1,4 +1,5 @@
 using Keen.Game2.Simulation;
+using Keen.VRage.Voxels.Components;
 using Keen.Game2.Simulation.GameSystems.Movement;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.Lcd;
@@ -43,6 +44,7 @@ internal static class Probe
         var blocks=grid.CubeBlockStorage.GetAllCubeBlocks();
         if(blocks.Length>32768)throw new InvalidOperationException("Grid exceeds 32768 blocks");
         var s=new Ship {Name=grid.DisplayName.EvaluateText()};
+        s.Installed=Enumerable.Range(0,6).Select(_=>new Drive()).ToArray();
         bool cockpit=anchor.Entity.Components.OfType<Keen.Game2.Simulation.WorldObjects.CubeBlocks.Pilotable.SeatComponent>().Any();
         if(cockpit)s.Frame="seat";
         D[] dirs=cockpit?GridAxes.Select(d=>anchor.BlockOrientation.TransformDirection(d)).ToArray():GridAxes;
@@ -102,7 +104,7 @@ internal static class Probe
         {
             if(b==null || b.IsDestroyed)continue;
             if((seen & 63)==63 && timer.ElapsedMilliseconds>=8)
-                throw new InvalidOperationException("Scan took too long. Try a smaller grid.");
+                throw new TimeoutException("Ship scan exceeded the flight data budget.");
             if(panels!=null && b.Entity.Components.OfType<LcdMultiPanelComponent>().Any())panels.Add(b);
             if(b.BuildProgress<1)s.Incomplete++;
             var a=b.AABB;
@@ -153,24 +155,26 @@ internal static class Probe
                 var power=b as PowerableBlockComponent ?? b.Entity.Components.OfType<PowerableBlockComponent>().FirstOrDefault();
                 var resource=power?.Definition.ConsumedResource;
                 drive.HydrogenInstalled|=resource?.Type.Guid==Hydrogen;
-                if(!drive.Register(def.ThrustPower,!b.Data.Has<DisabledTag>(),b.Data.Has<ThrusterOverrideData>()))continue;
-                if(!b.Data.TryGet<ThrustData>(out var td) || td.MaxThrustPower<=0)continue;
-                var kind=td.ThrustClass.ToString();
+                bool enabled=drive.Register(def.ThrustPower,!b.Data.Has<DisabledTag>(),b.Data.Has<ThrusterOverrideData>());
+                if(b.BuildProgress<1)continue;
+                var kind=def.ThrustClass.ToString();
                 if(!curves.TryGetValue(kind,out var curve)){
-                    var data=classes[td.ThrustClass];
+                    var data=classes[def.ThrustClass];
                     curves[kind]=curve=new double[101];
                     for(int j=0;j<=100;j++)curve[j]=GridMovementCollectorComponent.GetThrustEfficiency(in data,j/100f,0);
                 }
-                if(!drive.Classes.TryGetValue(kind,out var output))drive.Classes[kind]=output=new double[101];
-                for(int j=0;j<=100;j++)output[j]+=td.MaxThrustPower*curve[j];
-                if(resource is not {} consumed ||
-                    def.ResourcesRequiredToThrust is not {} burn){drive.UnknownCost=true;continue;}
-                var type=consumed.Type;
-                var bank=type.Guid==Electricity?s.Battery:type.Guid==Hydrogen?s.Gas:null;
-                if(bank==null){drive.UnknownCost=true;continue;}
-                bank.ActiveDrive+=(double)thruster.RecomputeConsumedResource();
-                if(bank==s.Gas)drive.Fuel+=(double)burn;
-                else drive.Electric+=(double)burn;
+                var bank=resource?.Type.Guid==Electricity?s.Battery:resource?.Type.Guid==Hydrogen?s.Gas:null;
+                if(bank!=null)bank.ActiveDrive+=(double)thruster.RecomputeConsumedResource();
+                void Add(Drive dest,double thrust){
+                    if(!dest.Classes.TryGetValue(kind,out var output))dest.Classes[kind]=output=new double[101];
+                    for(int j=0;j<=100;j++)output[j]+=thrust*curve[j];
+                    if(!dest.Costs.TryGetValue(kind,out var cost))dest.Costs[kind]=cost=new();
+                    if(bank==null||def.ResourcesRequiredToThrust is not {} burn){dest.UnknownCost=cost.Unknown=true;return;}
+                    if(bank==s.Gas){dest.Fuel+=(double)burn;cost.Fuel+=(double)burn;}
+                    else{dest.Electric+=(double)burn;cost.Electric+=(double)burn;}
+                }
+                Add(s.Installed[index],def.ThrustPower);
+                if(enabled&&b.Data.TryGet<ThrustData>(out var td)&&td.MaxThrustPower>0)Add(drive,td.MaxThrustPower);
             }
         }
         if(s.Mass<=0){s.Mass=structure+items+resources;s.EstimatedMass=true;}
@@ -180,6 +184,24 @@ internal static class Probe
         {
             s.EstimatedInertia=true;
             s.Inertia=new(s.Mass*s.Size.R2(0)/12,s.Mass*s.Size.R2(1)/12,s.Mass*s.Size.R2(2)/12);
+        }
+        if(curves.Count>0){
+            var position=grid.Data.GetWorldTransform().Position;
+            double nearest=double.PositiveInfinity;
+            foreach(var e in session.GetEntitiesOfType<VoxelPlanetComponent>()){
+                var planet=e.Components.OfType<VoxelPlanetComponent>().FirstOrDefault();
+                if(planet==null||planet.Radius<=0)continue;
+                double alt=Math.Max(0,(position-planet.Data.GetWorldTransform().Position).Length()-planet.Radius);
+                if(alt>=nearest)continue;
+                nearest=alt;
+                var atmosphere=e.Components.OfType<AtmosphereGeneratorComponent>().FirstOrDefault();
+                double top=atmosphere==null?0:Math.Max(0,atmosphere.AffectDistance-planet.Radius);
+                // Match the observed density at the ship. The fully dense band is estimated
+                // when the ship is outside the atmosphere or below its falloff.
+                double plateau=0,density=Math.Clamp(s.AirDensity,0,1);
+                if(alt<top&&density>0)plateau=Math.Clamp(top-(top-alt)/density,0,alt);
+                s.Column=new(alt,top,plateau,top>0?1:0,top>0?"Local atmosphere estimate":"Airless body");
+            }
         }
         if(curves.Count>0 && s.AirDensity>0){
             var here=grid.Data.GetWorldTransform().Position;

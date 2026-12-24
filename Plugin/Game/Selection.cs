@@ -27,7 +27,7 @@ namespace HaxBuildHelper.Game;
 
 internal static class Selection
 {
-    static bool Alive(Session session,Component? component) => component?.Entity is { } entity &&
+    internal static bool Alive(Session session,Component? component) => component?.Entity is { } entity &&
         ReferenceEquals(entity.Scene,session.Scene) && session.Scene.IsEntityAlive(entity.DEntity);
     internal static bool Valid(Session session,CubeBlockComponent? block) => block!=null &&
         Alive(session,block) && !block.IsDestroyed && Alive(session,block.Grid) && !block.Grid.GridClosing;
